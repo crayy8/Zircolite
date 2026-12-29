@@ -832,6 +832,7 @@ class TestPortablePatterns:
         ("(?xs)a . b", "(?s)a.b"),
         (r"(?x) a\ b \# [ #] c", r"a\ b\#[ #]c"),
         (r"(?x) []#] [^] ] [\] ] d", r"[]#][^] ][\] ]d"),
+        (r"(?x) [[:alpha:] #] [^[:^digit:] ] d", r"[[:alpha:] #][^[:^digit:] ]d"),
         ("(?x)a\\\nb", "a\\\nb"),
         ("(?x)a\u00a0b", "a\u00a0b"),
         (r"\x{2028}|[\x{FF10}-\x{ff19}]", "\u2028|[\uff10-\uff19]"),

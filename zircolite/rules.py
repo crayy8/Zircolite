@@ -85,8 +85,11 @@ def _fold_metadata(doc: Any) -> Any:
 # which pySigma checks them, lacks (?x), the option to spread a pattern over lines with
 # comments. Python's re lacks characters given by their number, as in \x{2028}.
 _SPREAD_OUT = re.compile(r"\(\?([a-z]*)x([a-z]*)\)")
-# An escape or a character class, which (?x) leaves alone, or what it ignores
-_SPREAD_OUT_PART = re.compile(r"(\\.|\[\^?\]?(?:\\.|[^\]\\])*\])|\s+|#[^\n]*", re.ASCII | re.DOTALL)
+# An escape or a character class, which (?x) leaves alone, or what it ignores. A class
+# can name others, as in [[:alpha:] _].
+_SPREAD_OUT_PART = re.compile(
+    r"(\\.|\[\^?\]?(?:\\.|\[:\^?[a-z]+:\]|[^\]\\])*\])|\s+|#[^\n]*", re.ASCII | re.DOTALL
+)
 _ESCAPE = re.compile(r"\\(?:x\{([0-9A-Fa-f]+)\}|.)")
 
 
