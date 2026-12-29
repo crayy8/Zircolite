@@ -17,6 +17,7 @@ https://github.com/Yamato-Security/iis-sigma-rules, whose README defines them.
 
 import re
 from typing import Any
+from urllib.parse import unquote
 
 # Columns that rules compare as numbers, as in `sc-status|gte: 300`
 NUMBERS = frozenset({
@@ -122,15 +123,13 @@ def _repair(text: str) -> str:
     return readable(raw.decode("utf-8", "surrogateescape"))
 
 
-_ESCAPES = re.compile(r"(?:%u[0-9a-f]{4})+|(?:%[0-9a-f]{2})+", re.IGNORECASE)
+# The %u0027 form of an escape, which unquote leaves as it is
+_UTF16_ESCAPES = re.compile(r"(?:%u[0-9a-f]{4})+", re.IGNORECASE)
 
 
-def _unescape(match: re.Match[str]) -> str:
-    escapes = match[0].lower()
-    if escapes.startswith("%u"):
-        # UTF-16 units. A surrogate without its pair could not be stored.
-        return bytes.fromhex(escapes.replace("%u", "")).decode("utf-16-be", "replace")
-    return readable(bytes.fromhex(escapes.replace("%", "")).decode("utf-8", "surrogateescape"))
+def _utf16(match: re.Match[str]) -> str:
+    # A surrogate without its pair could not be stored
+    return bytes.fromhex(match[0].lower().replace("%u", "")).decode("utf-16-be", "replace")
 
 
 def decode_url(text: str) -> str:
@@ -140,7 +139,7 @@ def decode_url(text: str) -> str:
     for _ in range(4):
         if "%" not in text:
             break
-        text = _ESCAPES.sub(_unescape, text)
+        text = _UTF16_ESCAPES.sub(_utf16, readable(unquote(text, errors="surrogateescape")))
     return text
 
 
