@@ -813,7 +813,12 @@ class LogTypeDetector:
                 return evtxtract
             return self._check_xml(sample_text)
 
-        # Plain-text formats: auditd, sysmon-linux, evtxtract, W3C, CSV
+        # Plain-text formats: W3C, auditd, sysmon-linux, evtxtract, CSV. W3C is
+        # first, because a client can make its requests look like Sysmon events.
+        w3c = self._check_w3c(sample_lines)
+        if w3c:
+            return w3c
+
         auditd = self._check_auditd(sample_lines)
         if auditd:
             return auditd
@@ -825,10 +830,6 @@ class LogTypeDetector:
         evtxtract = self._check_evtxtract(sample_text)
         if evtxtract:
             return evtxtract
-
-        w3c = self._check_w3c(sample_lines)
-        if w3c:
-            return w3c
 
         csv_result = self._check_csv(sample_lines, ext)
         if csv_result:

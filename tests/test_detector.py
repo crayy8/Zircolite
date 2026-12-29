@@ -739,6 +739,13 @@ class TestW3cDetection:
         f.write_text("#separator \\x09\n#path\tconn\n#fields\tts\tuid\n1705312800.1\tCx1\n")
         assert detector.detect(f).input_type != "w3c"
 
+    def test_requests_cannot_pass_for_sysmon_events(self, detector, tmp_path):
+        """Whoever sends a request chooses the text that IIS logs."""
+        agent = "<Event><EventID>1</EventID><UtcTime>x</UtcTime></Event>"
+        f = tmp_path / "u_ex240115.log"
+        f.write_text("#Fields: date time cs(User-Agent)\n" + f"2024-01-15 10:00:00 {agent}\n" * 2)
+        assert detector.detect(f).input_type == "w3c"
+
 
 # =============================================================================
 # Generic JSON Detection Tests
